@@ -13,6 +13,12 @@ export type Spec =
   | { t: 'bsearch' }
   | { t: 'array'; mode: 'prefixsum' | 'twopointer' | 'slidingwindow' | 'kadane' }
   | { t: 'stackqueue'; mode: 'stack' | 'queue' }
+  | { t: 'treeplay' }
+  | { t: 'hashplay' }
+  | { t: 'graphplay' }
+  | { t: 'huffman' }
+  | { t: 'rle' }
+  | { t: 'lzw' }
   | { t: 'bfsdfs' }
   | { t: 'dijkstra' }
   | { t: 'dp'; mode: 'knapsack' | 'lcs' | 'coinchange' | 'editdistance' }
@@ -53,14 +59,15 @@ export const GROUPS: VizGroup[] = [
   { key: 'linked-list', icon: '🔗', name: 'Linked Lists',         kind: 'ds',   blurb: 'Singly, doubly and circular — pointers rewired step by step.' },
   { key: 'stack',       icon: '📚', name: 'Stack',                kind: 'ds',   blurb: 'Last in, first out — push, pop, peek, plus bracket checking and infix → postfix.' },
   { key: 'queue',       icon: '🚶', name: 'Queue',                kind: 'ds',   blurb: 'First in, first out — enqueue and dequeue.' },
-  { key: 'hashing',     icon: '🗂️', name: 'Hash Table',           kind: 'ds',   blurb: 'Keys, buckets and collisions.' },
+  { key: 'hashing',     icon: '🗂️', name: 'Hash Table',           kind: 'ds',   blurb: 'Keys, buckets and collisions — a class lab plus a playground for your own keys.' },
   { key: 'trees',       icon: '🌳', name: 'Binary Search Tree',   kind: 'ds',   blurb: 'BST and self-balancing AVL: insert, delete, rotations and every traversal.' },
   { key: 'heap',        icon: '⛰️', name: 'Heap',                 kind: 'ds',   blurb: 'Min heap and max heap — heapify up and down, extract-min / extract-max, heap sort.' },
 
   { key: 'sorting',     icon: '🔀', name: 'Sorting',              kind: 'algo', blurb: 'Eight sorting algorithms, plus a live race between them.' },
   { key: 'searching',   icon: '🔍', name: 'Searching',            kind: 'algo', blurb: 'Halve the range until you find it.' },
-  { key: 'graphs',      icon: '🕸️', name: 'Graphs',               kind: 'algo', blurb: 'BFS, DFS, shortest paths, and a draw-your-own-maze pathfinder.' },
+  { key: 'graphs',      icon: '🕸️', name: 'Graphs',               kind: 'algo', blurb: 'Draw your own graph and run BFS, DFS, Dijkstra or Prim — plus a maze pathfinder.' },
   { key: 'dp',          icon: '🧩', name: 'Dynamic Programming',  kind: 'algo', blurb: 'Knapsack, LCS, coin change and edit distance — watch the table fill cell by cell.' },
+  { key: 'compression', icon: '🗜️', name: 'Data Compression',     kind: 'algo', blurb: 'Huffman coding, run-length encoding and LZW — type text or upload a file and watch it shrink.' },
   { key: 'recursion',   icon: '🔁', name: 'Recursion',            kind: 'algo', blurb: 'Call stack and recursion tree for 20 classic functions — Tower of Hanoi included.' },
   { key: 'bit',         icon: '⚡', name: 'Bit Manipulation',     kind: 'algo', blurb: 'AND, OR, XOR, NOT, shifts and bit tricks on real bits.' },
 
@@ -94,8 +101,10 @@ export const PAGES: VizPage[] = [
   { key: 'queue-playground', group: 'queue', title: 'Queue Playground', blurb: 'Enqueue and dequeue values and watch the front and back move.', spec: { t: 'stackqueue', mode: 'queue' } },
 
   lab('hash-visualizer', 'hashing', 'Hash Table Visualizer', 'Hash table class — hashing, buckets and collision handling.', 'hash'),
+  { key: 'hash-playground', group: 'hashing', title: 'Hash Table Playground', blurb: 'Insert your own keys, switch between chaining and linear probing, change the table size and watch collisions happen.', spec: { t: 'hashplay' } },
   lab('bst-visualizer', 'trees', 'BST Visualizer', 'Binary search tree class — insert, search, delete and every traversal.', 'bst'),
   lab('avl-visualizer', 'trees', 'AVL Visualizer', 'Self-balancing BST class — insert and remove with LL, RR, LR and RL rotations, balance factors on every node.', 'avl'),
+  { key: 'tree-playground', group: 'trees', title: 'Tree Playground', blurb: 'Build your own tree — plain BST or AVL, any shape. Click a node to rotate it, or let “Fix tree” find the LL / RR / LR / RL case and rotate.', spec: { t: 'treeplay' } },
   lab('heap-visualizer', 'heap', 'Min Heap Visualizer', 'Min-heap class — smallest value at the root: heapify up and down, extract-min and heap sort.', 'heap'),
   lab('max-heap-visualizer', 'heap', 'Max Heap Visualizer', 'Max-heap class — largest value at the root: heapify up and down, extract-max and heap sort.', 'maxheap'),
 
@@ -116,7 +125,12 @@ export const PAGES: VizPage[] = [
 
   { key: 'pathfinding', group: 'graphs', title: 'Pathfinding Grid', blurb: 'Draw walls and mud, then watch BFS, DFS, Dijkstra and A* find a route.', spec: { t: 'pathfind' }, badge: 'Interactive' },
   { key: 'bfs-dfs', group: 'graphs', title: 'BFS & DFS', blurb: 'Breadth-first and depth-first traversal of a graph.', spec: { t: 'bfsdfs' } },
+  { key: 'graph-playground', group: 'graphs', title: 'Graph Playground', blurb: 'Draw your own graph — nodes, edges, weights, directed or not — then run BFS, DFS, Dijkstra or Prim on it.', spec: { t: 'graphplay' }, badge: 'Interactive' },
   { key: 'dijkstra', group: 'graphs', title: "Dijkstra's Algorithm", blurb: 'Shortest paths from a source, with weights you can edit.', spec: { t: 'dijkstra' } },
+
+  { key: 'huffman-coding', group: 'compression', title: 'Huffman Coding', blurb: 'Count the letters, merge the two rarest again and again, and read a short code for every symbol off the tree. Works on any text or file you upload.', spec: { t: 'huffman' }, badge: 'Upload a file' },
+  { key: 'run-length-encoding', group: 'compression', title: 'Run-Length Encoding', blurb: 'Replace a long run of the same byte by (count, byte). Superb on flat data, bad on normal text.', spec: { t: 'rle' }, badge: 'Upload a file' },
+  { key: 'lzw-compression', group: 'compression', title: 'LZW Dictionary Compression', blurb: 'Build a dictionary of phrases while reading and write one short code per phrase — the idea behind GIF.', spec: { t: 'lzw' }, badge: 'Upload a file' },
 
   { key: 'knapsack', group: 'dp', title: '0/1 Knapsack', blurb: 'Take or skip each item — the table of best values by capacity.', spec: { t: 'dp', mode: 'knapsack' } },
   { key: 'lcs', group: 'dp', title: 'Longest Common Subsequence', blurb: 'Compare two strings cell by cell.', spec: { t: 'dp', mode: 'lcs' } },

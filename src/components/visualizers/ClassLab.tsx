@@ -349,9 +349,9 @@ function QueueBox({ q, leaving, valueOf }: { q: NonNullable<TreeSnap['queue']>; 
   );
 }
 
-function TreeView({ s, animMs = 600 }: { s: TreeSnap; animMs?: number }) {
+export function TreeView({ s, animMs = 600, selectedId = null, onNodeClick, hideCode = false, maxScale }: { s: TreeSnap; animMs?: number; selectedId?: number | null; onNodeClick?: (id: number) => void; hideCode?: boolean; maxScale?: number }) {
   const GAP_X = 62, R = 21, PAD = s.heights ? 48 : 34;
-  const GAP_Y = s.heights ? 84 : 68;                                  // AVL needs room for the height label under each node
+  const GAP_Y = s.heights ? 92 : 68;                                  // AVL needs room for the height label under each node
   const floating = useMemo(() => (s.floating ?? []).map(id => s.nodes.find(n => n.id === id)).filter((n): n is NonNullable<typeof n> => !!n), [s.floating, s.nodes]);
 
   const target = useMemo<TreeFrame>(() => {
@@ -402,6 +402,7 @@ function TreeView({ s, animMs = 600 }: { s: TreeSnap; animMs?: number }) {
 
   return (
     <div className="lab-treeview">
+      {s.chip && <div className={`lab-mode-chip ${s.chip.tone}`}>{s.chip.text}</div>}
       {s.banner && (
         <div className={`lab-avl-banner case-${s.banner.tag}`} role="status">
           <span className="lab-avl-tag">{s.banner.tag}</span>
@@ -409,7 +410,7 @@ function TreeView({ s, animMs = 600 }: { s: TreeSnap; animMs?: number }) {
             <b>{s.banner.title}</b>
             <span>{s.banner.detail}</span>
             {s.banner.rotation && <em className="lab-avl-rot">⟳ {s.banner.rotation}</em>}
-            {s.banner.code && <code className="lab-avl-code" key={s.banner.code}>{s.banner.code}</code>}
+            {s.banner.code && !hideCode && <code className="lab-avl-code" key={s.banner.code}>{s.banner.code}</code>}
           </div>
         </div>
       )}
@@ -417,7 +418,7 @@ function TreeView({ s, animMs = 600 }: { s: TreeSnap; animMs?: number }) {
         {s.root === null && floating.length === 0 ? (
           <div className="lab-empty">root = nullptr &nbsp;(empty tree)</div>
         ) : (
-          <svg viewBox={`0 0 ${fr.W} ${fr.H}`} className="lab-tree-svg" preserveAspectRatio="xMidYMid meet">
+          <svg viewBox={`0 0 ${fr.W} ${fr.H}`} className="lab-tree-svg" preserveAspectRatio="xMidYMid meet" style={maxScale ? { maxWidth: Math.round(fr.W * maxScale), flex: '0 1 auto', margin: '0 auto' } : undefined}>
             <defs>
               <marker id="lab-tree-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
                 <path d="M 0 0 L 10 5 L 0 10 z" className="lab-tree-ahead" />
@@ -449,10 +450,12 @@ function TreeView({ s, animMs = 600 }: { s: TreeSnap; animMs?: number }) {
               const cls = [
                 s.hi.includes(n.id) ? 'hi' : s.path.includes(n.id) ? 'path' : '',
                 s.moved?.includes(n.id) ? 'moved' : '',
-                role ? `role-${role}` : '',
+                selectedId === n.id ? 'selected' : '',
+                onNodeClick ? 'clickable' : '',
+                role ? `role-${role.c}` : '',
               ].join(' ');
               return (
-                <g key={n.id} className={`lab-tree-node ${cls}`}>
+                <g key={n.id} className={`lab-tree-node ${cls}`} onClick={onNodeClick ? () => onNodeClick(n.id) : undefined}>
                   <circle cx={cx} cy={cy} r={R} />
                   <text x={cx} y={cy + 5} textAnchor="middle">{n.value}</text>
                   {s.badges && s.badges[n.id] && (
@@ -464,20 +467,25 @@ function TreeView({ s, animMs = 600 }: { s: TreeSnap; animMs?: number }) {
                     return (
                       <>
                         <text key={`h${n.id}-${hv}`} x={cx} y={cy + R + 13} textAnchor="middle" className={`lab-hgt${up ? ' bump' : ''}`}>height {hv}</text>
-                        {up && <text key={`p${n.id}-${hv}`} x={cx + 36} y={cy + R + 11} className="lab-hgt-plus">{dh > 0 ? '+' : ''}{dh}</text>}
+                        {up && <text key={`p${n.id}-${hv}`} x={cx + 33} y={cy + R + 11} className="lab-hgt-plus">{dh > 0 ? '+' : ''}{dh}</text>}
                         <g className={`lab-bf ${bcls}`} transform={`translate(${cx + R - 2}, ${cy - R - 4})`}>
-                          <rect x={-2} y={-10} width={bf === 0 ? 29 : 33} height={14} rx={4} />
-                          <text x={bf === 0 ? 12.5 : 14.5} y={0.5} textAnchor="middle">bf {bf > 0 ? '+' : ''}{bf}</text>
+                          <rect x={-2} y={-9} width={bf === 0 ? 26 : 29} height={12} rx={3.5} />
+                          <text x={bf === 0 ? 11 : 12.5} y={0} textAnchor="middle">bf {bf > 0 ? '+' : ''}{bf}</text>
                         </g>
                       </>
                     );
                   })()}
-                  {role && (
-                    <g className={`lab-role role-${role}`} transform={`translate(${cx - R - 6}, ${cy - R - 2})`}>
-                      <rect x={-8} y={-9} width={16} height={16} rx={4} />
-                      <text x={0} y={3} textAnchor="middle">{role}</text>
-                    </g>
-                  )}
+                  {role && (() => {
+                    /* the rotation tags (x / y / moved) are temporary and must be read at a glance → a bit bigger than the case tags */
+                    const big = /^(x|y) |^moved$/.test(role.t);
+                    const w = role.t.length * (big ? 6.4 : 4.9) + (big ? 14 : 10), h = big ? 17 : 13;
+                    return (
+                      <g className={`lab-role role-${role.c}`} transform={`translate(${cx}, ${cy + R + (big ? 27 : 25)})`}>
+                        <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={h / 2} />
+                        <text x={0} y={big ? 3.6 : 2.6} textAnchor="middle" style={{ fontSize: big ? 11 : 8 }}>{role.t}</text>
+                      </g>
+                    );
+                  })()}
                 </g>
               );
             })}
@@ -493,10 +501,9 @@ function TreeView({ s, animMs = 600 }: { s: TreeSnap; animMs?: number }) {
 
       {s.roles && Object.keys(s.roles).length > 0 && (
         <div className="lab-role-legend">
-          <span><i className="role-z" />z — unbalanced node</span>
-          <span><i className="role-y" />y — its heavy child</span>
-          <span><i className="role-x" />x — grandchild on the heavy path</span>
-          <span><i className="moved" />subtree that changes parent</span>
+          {[...new Map(Object.values(s.roles).map(r => [r.t, r])).values()].map(r => (
+            <span key={r.t}><i className={`role-${r.c}`} />{r.d}</span>
+          ))}
         </div>
       )}
 

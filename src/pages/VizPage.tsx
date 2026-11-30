@@ -11,6 +11,7 @@ const ClassLab = lazy(() => import('../components/visualizers/ClassLab'));
 const SortVisualizer = lazy(() => import('../components/visualizers/SortVisualizer'));
 const DijkstraVisualizer = lazy(() => import('../components/visualizers/DijkstraVisualizer'));
 const StackQueueVisualizer = lazy(() => import('../components/visualizers/StackQueueVisualizer'));
+const TreePlayground = lazy(() => import('../components/visualizers/TreePlayground'));
 const DPVisualizer = lazy(() => import('../components/visualizers/DPVisualizer'));
 const NQueensVisualizer = lazy(() => import('../components/visualizers/NQueensVisualizer'));
 const BitVisualizer = lazy(() => import('../components/visualizers/BitVisualizer'));
@@ -24,6 +25,11 @@ const SortingRace = lazy(() => import('../components/visualizers/SortingRace'));
 const LinearSearchVisualizer = lazy(() => import('../components/visualizers/LinearSearchVisualizer'));
 const PathfindingVisualizer = lazy(() => import('../components/visualizers/PathfindingVisualizer'));
 const StackApps = lazy(() => import('../components/visualizers/StackApps'));
+const HashPlayground = lazy(() => import('../components/visualizers/HashPlayground'));
+const GraphPlayground = lazy(() => import('../components/visualizers/GraphPlayground'));
+const HuffmanVisualizer = lazy(() => import('../components/visualizers/HuffmanVisualizer'));
+const RleVisualizer = lazy(() => import('../components/visualizers/RleVisualizer'));
+const LzwVisualizer = lazy(() => import('../components/visualizers/LzwVisualizer'));
 
 
 function Section({ title, children }: { title?: string; children: React.ReactNode }) {
@@ -42,6 +48,12 @@ function Body({ page, goTo }: { page: VizPageData; goTo: (group: string, sub: st
     case 'sort': return <Section><SortVisualizer algorithm={s.algo} /></Section>;
     case 'linsearch': return <Section><LinearSearchVisualizer /></Section>;
     case 'stackqueue': return <Section><StackQueueVisualizer mode={s.mode} /></Section>;
+    case 'treeplay': return <Section><TreePlayground /></Section>;
+    case 'hashplay': return <Section><HashPlayground /></Section>;
+    case 'graphplay': return <Section><GraphPlayground /></Section>;
+    case 'huffman': return <Section><HuffmanVisualizer /></Section>;
+    case 'rle': return <Section><RleVisualizer /></Section>;
+    case 'lzw': return <Section><LzwVisualizer /></Section>;
     case 'race': return <Section><SortingRace /></Section>;
     case 'pathfind': return <Section><PathfindingVisualizer /></Section>;
     case 'stackapp': return <Section><StackApps key={s.mode} mode={s.mode} /></Section>;

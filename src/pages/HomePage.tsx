@@ -2,143 +2,32 @@ import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useApp } from '../contexts/AppContext';
 import { searchTopics, highlightMatch } from '../data/searchIndex';
 import { GROUPS, KIND_TITLES, PAGES, pagesOf, PLAYGROUND_HREF, type GroupKind } from '../data/registry';
-
-/* ────────────────── Typing Title ────────────────── */
-const ALGO_TEXT = 'ALGOSTRUCTURES';
-const CHAR_DELAY = 65;   // ms per letter
-const START_DELAY = 700; // ms pause before first letter
-
-function TypingTitle() {
-  const [count,   setCount]   = useState(0);
-  const [started, setStarted] = useState(false);
-  const [blink,   setBlink]   = useState(true);
-  const done = count >= ALGO_TEXT.length;
-
-  // Initial pause before typing begins
-  useEffect(() => {
-    const t = setTimeout(() => setStarted(true), START_DELAY);
-    return () => clearTimeout(t);
-  }, []);
-
-  // Type one letter at a time (only after start delay)
-  useEffect(() => {
-    if (!started || done) return;
-    const t = setTimeout(() => setCount(c => c + 1), CHAR_DELAY);
-    return () => clearTimeout(t);
-  }, [count, done, started]);
-
-  // Cursor blink
-  useEffect(() => {
-    const t = setInterval(() => setBlink(b => !b), started && !done ? 180 : 530);
-    return () => clearInterval(t);
-  }, [done, started]);
-
-  return (
-    <span className="home-title-3d">
-      <span className="grad-text">{ALGO_TEXT.slice(0, count)}</span>
-      {!done && (
-        <span className="title-cursor" style={{ opacity: blink ? 1 : 0 }}>|</span>
-      )}
-    </span>
-  );
-}
-
-const CPP_SNIPPETS = [
-  '#include<vector>', 'auto& it', 'template<T>', 'std::sort()',
-  '*ptr', '::', 'nullptr', 'const&', 'pair<int,int>', 'cin >> n',
-];
-
-/* ── Floating C++ code snippets, only in the top empty zone above the cards ── */
-function CodeSnippets() {
-  const snippets = useMemo(() => {
-    const leftItems  = CPP_SNIPPETS.filter((_, i) => i % 2 === 0);
-    const rightItems = CPP_SNIPPETS.filter((_, i) => i % 2 !== 0);
-
-    const makeSide = (items: string[], side: 'left' | 'right') =>
-      items.map((text, idx) => ({
-        text,
-        /* distribute ONLY in top 5%–44% — cards start around 50% */
-        top:   `${5 + idx * (39 / Math.max(items.length - 1, 1))}%`,
-        left:  side === 'left'  ? `${1 + (idx % 2) * 2}%` : undefined,
-        right: side === 'right' ? `${1 + (idx % 2) * 2}%` : undefined,
-        dur:   `${18 + idx * 3}s`,
-        delay: `${idx * 1.3}s`,
-        opacity: 0.22 + (idx % 3) * 0.05,
-        fontSize: `${0.62 + (idx % 2) * 0.06}rem`,
-      }));
-
-    return [...makeSide(leftItems, 'left'), ...makeSide(rightItems, 'right')];
-  }, []);
-
-  return (
-    <>
-      {snippets.map((s, i) => (
-        <div
-          key={i}
-          className="home-snippet home-snippet-cpp"
-          style={{
-            top: s.top, left: s.left, right: s.right,
-            animationDuration: `${s.dur}, 3.5s`, animationDelay: s.delay,
-            opacity: s.opacity, fontSize: s.fontSize,
-            zIndex: 1, pointerEvents: 'none',
-          }}
-        >
-          {s.text}
-        </div>
-      ))}
-    </>
-  );
-}
+import GroupArt from '../components/GroupArt';
+import { topVisited } from '../utils/visits';
 
 const HINT_CYCLES = [
   'Try "bubble sort"', 'Try "dijkstra"', 'Try "hanoi"', 'Try "linked list"',
-  'Try "recursion"', 'Try "bst"', 'Try "knapsack"', 'Try "heap"', 'Try "binary search"',
+  'Try "huffman"', 'Try "bst"', 'Try "knapsack"', 'Try "heap"', 'Try "binary search"',
 ];
 
+/** small tag shown on a topic card */
+const GROUP_TAG: Record<string, { text: string; cls: string }> = {
+  hashing: { text: 'PLAYGROUND', cls: 'play' },
+  trees: { text: 'PLAYGROUND', cls: 'play' },
+  graphs: { text: 'PLAYGROUND', cls: 'play' },
+  queue: { text: 'PLAYGROUND', cls: 'play' },
+  compression: { text: 'NEW', cls: 'new' },
+};
 
-/* ────────────────── C++ edition badge ────────────────── */
-function CppLogo() {
-  return (
-    <svg viewBox="0 0 64 64" fill="none" width="80" height="80" className="home-lang-logo-svg">
-      <polygon points="32,4 56,17 56,47 32,60 8,47 8,17" fill="url(#cppFill)" opacity="0.12" />
-      <polygon points="32,4 56,17 56,47 32,60 8,47 8,17" fill="none" stroke="url(#cppStroke)" strokeWidth="2.5" />
-      <text x="32" y="37" textAnchor="middle" dominantBaseline="middle"
-        fontFamily="'JetBrains Mono', monospace" fontWeight="900" fontSize="15" fill="url(#cppStroke)">
-        C++
-      </text>
-      <defs>
-        <linearGradient id="cppFill" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#00f5ff"/>
-          <stop offset="100%" stopColor="#0090cc"/>
-        </linearGradient>
-        <linearGradient id="cppStroke" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#00f5ff"/>
-          <stop offset="100%" stopColor="#00c8ff"/>
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
+type Filter = 'all' | GroupKind;
+const FILTERS: { key: Filter; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'ds', label: 'Data Structures' },
+  { key: 'algo', label: 'Algorithms' },
+  { key: 'play', label: 'Games' },
+  { key: 'tool', label: 'Tools' },
+];
 
-function CppBadge() {
-  return (
-    <div className="home-lang-badge home-lang-badge-cpp">
-      <div className="home-badge-ring home-badge-ring-1 home-badge-ring-cpp" />
-      <div className="home-badge-ring home-badge-ring-2 home-badge-ring-cpp" />
-      <div className="home-badge-logo-wrap">
-        <CppLogo />
-        <div className="home-badge-logo-glow home-badge-logo-glow-cpp" />
-      </div>
-      <div className="home-badge-tag home-badge-tag-cpp">
-        <span className="home-badge-dot home-badge-dot-cpp" />
-        C++ EDITION
-        <span className="home-badge-dot home-badge-dot-cpp" />
-      </div>
-    </div>
-  );
-}
-
-/* ────────────────── Main HomePage ────────────────── */
 export default function HomePage() {
   const { navigateTo, homeClickVersion } = useApp();
   const [query, setQuery]       = useState('');
@@ -146,6 +35,7 @@ export default function HomePage() {
   const [showDrop, setShowDrop] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
   const [hint, setHint]         = useState('');
+  const [filter, setFilter]     = useState<Filter>('all');
   const inputRef = useRef<HTMLInputElement>(null);
   const dropRef  = useRef<HTMLDivElement>(null);
 
@@ -190,111 +80,147 @@ export default function HomePage() {
     return () => document.removeEventListener('mousedown', close);
   }, []);
 
+  // "/" jumps to the search box, like on most documentation sites
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (e.key === '/' && !(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable))) {
+        e.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // the pages THIS visitor opened most (kept in the browser) — empty for a first-time visitor, then the row stays hidden
+  const popular = useMemo(() => {
+    const keys = topVisited(new Set(PAGES.map(p => p.key)), 4);
+    return keys.map(k => PAGES.find(p => p.key === k)).filter((p): p is NonNullable<typeof p> => !!p);
+  }, [homeClickVersion]); // eslint-disable-line react-hooks/exhaustive-deps — re-read every time the visitor comes back Home
+  const kinds = (['ds', 'algo', 'play', 'tool'] as GroupKind[]).filter(k => filter === 'all' || filter === k);
+
   return (
-    <div className="home-page home-page-cpp">
+    <div className="hp2">
+      <div className="hp2-orb" aria-hidden="true" />
 
-      {/* CRT scan line */}
-      <div className="home-scan-line" />
+      {/* ───────── hero ───────── */}
+      <header className="hp2-hero">
+        <button className="hp2-pill" onClick={() => navigateTo('compression', 'huffman-coding')}>
+          <span className="hp2-dot" /> New: upload a file and watch it compress <span className="hp2-arrow">→</span>
+        </button>
+        <h1 className="hp2-title">
+          Watch algorithms<br /><span className="hp2-grad">think.</span>
+        </h1>
+        <p className="hp2-sub">
+          {PAGES.length} interactive visualizers with real C++ running line by line.
+          Step forward and back, use your own input, build your own trees and graphs.
+        </p>
 
-      {/* Floating C++ code words — only in top empty zone, above cards */}
-      <CodeSnippets />
-
-      {/* C++ edition badge */}
-      <CppBadge />
-
-      {/* Animated tag */}
-      <div className="home-tag">⚡ INTERACTIVE DSA VISUALIZERS</div>
-
-      {/* 3D Title with Typing Effect — remounts on every home click */}
-      <h1 className="home-title">
-        <TypingTitle key={homeClickVersion} />
-        <br />
-        <span className="home-subtitle">See DSA Run — One Step at a Time</span>
-      </h1>
-
-      <p className="home-sub">
-        Run real C++ line by line · step forward and back · use your own input
-        <br />Data structures, algorithms and games — all visual
-      </p>
-
-      {/* Hero Search */}
-      <div className="hero-search-wrap">
-        <span className="hero-search-icon">🔍</span>
-        <input
-          ref={inputRef}
-          className="hero-search-input"
-          type="text"
-          placeholder="Search algorithms, data structures..."
-          value={query}
-          onChange={e => handleInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-          onFocus={() => query && results.length > 0 && setShowDrop(true)}
-          autoComplete="off"
-        />
-        <div ref={dropRef} className={`hero-search-dropdown ${showDrop ? 'show' : ''}`}>
-          {results.length > 0 && (
-            <>
-              <div className="search-dropdown-header">{results.length} results</div>
-              {results.map((r, i) => (
-                <div
-                  key={r.sub}
-                  className={`search-item ${i === activeIdx ? 'active' : ''}`}
-                  onMouseDown={() => handleSelect(r.group, r.sub)}
-                  onMouseEnter={() => setActiveIdx(i)}
-                >
-                  <span className="search-item-icon">{r.icon}</span>
-                  <span className="search-item-name" dangerouslySetInnerHTML={{ __html: highlightMatch(r.name, query) }} />
-                  <span className="search-item-tag">{r.parent}</span>
-                </div>
-              ))}
-            </>
-          )}
+        <div className="hp2-search">
+          <span className="hp2-search-ico">🔍</span>
+          <input
+            ref={inputRef}
+            type="text"
+            placeholder="Search algorithms and data structures…"
+            value={query}
+            onChange={e => handleInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            onFocus={() => query && results.length > 0 && setShowDrop(true)}
+            autoComplete="off"
+            aria-label="Search topics"
+          />
+          <span className="hp2-kbd">/</span>
+          <div ref={dropRef} className={`hero-search-dropdown ${showDrop ? 'show' : ''}`}>
+            {results.length > 0 && (
+              <>
+                <div className="search-dropdown-header">{results.length} results</div>
+                {results.map((r, i) => (
+                  <div
+                    key={r.sub}
+                    className={`search-item ${i === activeIdx ? 'active' : ''}`}
+                    onMouseDown={() => handleSelect(r.group, r.sub)}
+                    onMouseEnter={() => setActiveIdx(i)}
+                  >
+                    <span className="search-item-icon">{r.icon}</span>
+                    <span className="search-item-name" dangerouslySetInnerHTML={{ __html: highlightMatch(r.name, query) }} />
+                    <span className="search-item-tag">{r.parent}</span>
+                  </div>
+                ))}
+              </>
+            )}
+          </div>
         </div>
-      </div>
+        <div className="hp2-hint"><span>{hint}</span></div>
+      </header>
 
-      <div className="hero-search-hint">
-        <span style={{ opacity: 0.6 }}>{hint}</span>
-        <span style={{ color: 'var(--ac)', marginLeft: '6px', fontSize: '0.65rem' }}>↑↓ navigate · Enter select</span>
-      </div>
+      {/* ───────── filter tabs ───────── */}
+      <nav className="hp2-tabs" aria-label="Filter topics">
+        {FILTERS.map(f => (
+          <button key={f.key} className={filter === f.key ? 'on' : ''} onClick={() => setFilter(f.key)}>{f.label}</button>
+        ))}
+      </nav>
 
-      {/* Categories */}
-      {(['ds', 'algo', 'play', 'tool'] as GroupKind[]).map(kind => (
-        <section key={kind} className="home-section">
-          <div className="home-section-head">
+      {/* ───────── popular ───────── */}
+      {filter === 'all' && popular.length > 0 && (
+        <section className="hp2-pop">
+          <h3>YOUR MOST VISITED</h3>
+          <div className="hp2-pop-row">
+            {popular.map(p => {
+              const g = GROUPS.find(x => x.key === p.group);
+              return (
+                <button key={p.key} className="hp2-pop-card" onClick={() => navigateTo(p.group, p.key)}>
+                  <span className="hp2-pop-ico">{g?.icon}</span>
+                  <span><b>{p.title.replace(/ Visualizer$/, '')}</b><small>{g?.name}</small></span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* ───────── topics ───────── */}
+      {kinds.map(kind => (
+        <section key={kind} className="hp2-section">
+          <div className="hp2-section-head">
             <h2>{KIND_TITLES[kind].title}</h2>
             <span>{KIND_TITLES[kind].sub}</span>
           </div>
-          <div className="viz-grid">
+          <div className="hp2-grid">
             {GROUPS.filter(g => g.kind === kind).map((g, i) => {
               const pages = pagesOf(g.key);
+              const tag = GROUP_TAG[g.key];
+              const shown = [...pages].sort((a, b) => Number(/playground|upload/i.test(b.title + (b.badge ?? ''))) - Number(/playground|upload/i.test(a.title + (a.badge ?? '')))).slice(0, 3);
               return (
-                <div key={g.key} className="viz-card glow-border" style={{ animationDelay: `${i * 0.05}s` }}>
-                  <div className="viz-card-top" onClick={() => navigateTo(g.key, pages[0].key)}>
-                    <span className="viz-card-icon">{g.icon}</span>
-                    <div>
-                      <div className="viz-card-name">{g.name}</div>
-                      <div className="viz-card-blurb">{g.blurb}</div>
+                <article key={g.key} className={`hp2-card${tag?.cls === 'new' ? ' is-new' : ''}`} style={{ animationDelay: `${i * 0.04}s` }}>
+                  <div className="hp2-card-art" onClick={() => navigateTo(g.key, pages[0].key)}>
+                    <GroupArt group={g.key} />
+                  </div>
+                  <div className="hp2-card-body">
+                    <div className="hp2-card-title" onClick={() => navigateTo(g.key, pages[0].key)}>
+                      <span>{g.icon} {g.name}</span>
+                      {tag ? <em className={`hp2-tag ${tag.cls}`}>{tag.text}</em> : <em className="hp2-count">{pages.length}</em>}
+                    </div>
+                    <p>{g.blurb}</p>
+                    <div className="hp2-chips">
+                      {shown.map(p => (
+                        <button key={p.key} className={`hp2-chip${p.badge === 'Class Lab' ? ' lab' : ''}`} onClick={() => navigateTo(g.key, p.key)} title={p.title}>
+                          {p.title.replace(/ Visualizer$/, '')}
+                        </button>
+                      ))}
+                      {pages.length > shown.length && <span className="hp2-more">+{pages.length - shown.length}</span>}
                     </div>
                   </div>
-                  <div className="viz-card-chips">
-                    {pages.map(p => (
-                      <button key={p.key} className={`viz-chip${p.badge === 'Class Lab' ? ' lab' : ''}`} onClick={() => navigateTo(g.key, p.key)}>
-                        {p.badge === 'Class Lab' ? '⚙️ ' : ''}{p.title}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                </article>
               );
             })}
 
             {kind === 'tool' && (
-              <a className="viz-card glow-border viz-card-playground" href={PLAYGROUND_HREF}>
-                <div className="viz-card-top">
-                  <span className="viz-card-icon">⌨️</span>
-                  <div>
-                    <div className="viz-card-name">Playground <span className="bd-soon">early preview</span></div>
-                    <div className="viz-card-blurb">Paste your own C++ code. Running and visualizing it is coming soon.</div>
-                  </div>
+              <a className="hp2-card hp2-card-play" href={PLAYGROUND_HREF}>
+                <div className="hp2-card-art hp2-card-art-text">⌨️</div>
+                <div className="hp2-card-body">
+                  <div className="hp2-card-title"><span>Code Playground</span><em className="hp2-tag soon">EARLY PREVIEW</em></div>
+                  <p>Paste your own C++ code. Running and visualizing it is coming soon.</p>
                 </div>
               </a>
             )}
@@ -302,7 +228,7 @@ export default function HomePage() {
         </section>
       ))}
 
-      <div className="home-count">{PAGES.length} visualizers · C++ · free</div>
+      <div className="hp2-count-line">{PAGES.length} visualizers · C++ · free</div>
     </div>
   );
 }

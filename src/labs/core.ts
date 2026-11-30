@@ -70,6 +70,7 @@ export interface TreeSnap {
   pointers?: boolean;         // draw edges as pointer arrows (BST/AVL); heaps are array-backed, so no arrowheads
   badges?: Record<number, string>;   // small label under a node, e.g. AVL "h2 · +1" (height · balance factor)
   /** AVL: the STORED height (node->height, only changes when updateHeight runs) and the balance factor the code would compute from it */
+  chip?: { text: string; tone: 'on' | 'off' };   // playground: shows whether autoBalance (AVL) is switched on
   heights?: Record<number, number>;
   bfs?: Record<number, number>;
   bumped?: Record<number, number>;   // node id → change of its stored height in THIS step (e.g. +1) → drawn with a pulse and a flash
@@ -78,7 +79,7 @@ export interface TreeSnap {
       it slides in when the function creates the queue and fades away when the function ends. */
   queue?: { ids: number[]; curr?: number | null; note?: string };
   /** AVL rotation teaching overlays */
-  roles?: Record<number, 'z' | 'y' | 'x'>;     // z = unbalanced node, y = its heavy child, x = grandchild on the heavy path
+  roles?: Record<number, { t: string; c: 'pink' | 'orange' | 'purple' | 'green' | 'cyan'; d: string }>;   // name tag under a node (t), its colour (c) and a one-line legend text (d)
   moved?: number[];                              // subtree that changes parent during the rotation
   hotEdges?: [number, number][];                 // parent→child pointers on the heavy path
   swing?: { up: number; down: number; dir: 'L' | 'R' };   // the two nodes that trade places: they travel along ARCS (a real rotation), slowly

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
+import { recordVisit } from '../utils/visits';
 
 export interface TopicRef {
   group: string;
@@ -43,6 +44,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
 
   const navigateTo = useCallback((group: string, sub: string) => {
+    recordVisit(sub);
     setCurrentTopic({ group, sub });
     setShowHome(false);
     setSpecialPage(null);

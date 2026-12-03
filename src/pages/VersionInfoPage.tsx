@@ -2,8 +2,22 @@ import { GROUPS, PAGES } from '../data/registry';
 
 const CHANGELOG = [
   {
-    version: 'v2.7',
+    version: 'v2.8',
     tag: 'Current',
+    notes: [
+      'New Data Compression section: Huffman coding (tree build, code table, encode/decode), run-length encoding and LZW. Type text or upload a file (up to 5 MB) and watch it compress; every result is verified by decoding it back. Files are processed in your browser and are never uploaded.',
+      'New playgrounds: build your own tree (BST or AVL, with animated rotations, a case banner and live height / balance-factor labels), your own hash table (chaining, linear probing) and your own graph (BFS, DFS, Dijkstra, Prim).',
+      'AVL Class Lab: rotations now animate with highlighted nodes, role labels (x, y, moved), stored height and balance factor on every node, and a banner naming the imbalance case. Level-order traversal shows its queue in a separate box.',
+      'New Max Heap Class Lab next to the Min Heap one.',
+      'Redesigned home page: spotlight hero, search that stays above the cards, three sections (Data Structures, Algorithms, Games & Tools) and a “Your most visited” row.',
+      '“Your most visited” is kept only in your browser (localStorage) and never sent anywhere.',
+      'Interactive background: the dots and lines gather around and react to your cursor.',
+      'New favicon, and unused files removed from the project.',
+    ],
+  },
+  {
+    version: 'v2.7',
+    tag: 'Legacy',
     notes: [
       'Algostructures is now a visualizer-first site: the long theory pages and the sidebar are gone. Browse everything from the home grid, the ☰ Browse drawer, or the sibling tabs at the top of each page.',
       'Linked lists now draw real pointer arrows. A new node hovers above the list, its arrow grows toward the node it will point to, the head pointer moves, and only then does the node slide into the row — for singly, doubly and circular lists. BST insertion works the same way, with arrowheads on every tree edge.',
@@ -81,10 +95,10 @@ export default function VersionInfoPage() {
       <div className="page-section">
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '24px' }}>
           {[
-            ['Current Version', 'v2.7'],
+            ['Current Version', 'v2.8'],
             ['Language', 'C++'],
             ['Visualizers', String(PAGES.length)],
-            ['Categories', String(GROUPS.length)],
+            ['Topics', String(GROUPS.length)],
           ].map(([label, value]) => (
             <div
               key={label}

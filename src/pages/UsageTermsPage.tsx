@@ -6,12 +6,12 @@ export default function UsageTermsPage() {
       icon="⚖️"
       title="Usage Terms"
       intro="Rules specifically for reusing the content and code on this site — separate from the general Terms of Service."
-      lastUpdated="2026 · v2.0.3"
+      lastUpdated="December 2026 · v2.8"
     >
       <h2>Scope of These Terms</h2>
       <p>
         This page covers how you may reuse what's actually <em>on</em> Algostructures — the
-        written explanations, diagrams, and C++ code. It does not cover accounts, uptime, or
+        written explanations, diagrams, visualizers, and C++ code. It does not cover accounts, uptime, or
         liability; that general legal ground is covered separately on the{' '}
         <strong>Terms of Service</strong> page.
       </p>

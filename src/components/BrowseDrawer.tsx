@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useApp } from '../contexts/AppContext';
 import { GROUPS, KIND_TITLES, pagesOf, PLAYGROUND_HREF, type GroupKind } from '../data/registry';
 
-const ORDER: GroupKind[] = ['ds', 'algo', 'play', 'tool'];
+const ORDER: GroupKind[] = ['ds', 'algo', 'play'];
 
 /** Slide-in list of every visualizer. Opened from the ☰ Browse button; closes on pick, overlay click or Esc. */
 export default function BrowseDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {

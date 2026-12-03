@@ -10,22 +10,12 @@ const HINT_CYCLES = [
   'Try "huffman"', 'Try "bst"', 'Try "knapsack"', 'Try "heap"', 'Try "binary search"',
 ];
 
-/** small tag shown on a topic card */
-const GROUP_TAG: Record<string, { text: string; cls: string }> = {
-  hashing: { text: 'PLAYGROUND', cls: 'play' },
-  trees: { text: 'PLAYGROUND', cls: 'play' },
-  graphs: { text: 'PLAYGROUND', cls: 'play' },
-  queue: { text: 'PLAYGROUND', cls: 'play' },
-  compression: { text: 'NEW', cls: 'new' },
-};
-
 type Filter = 'all' | GroupKind;
 const FILTERS: { key: Filter; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'ds', label: 'Data Structures' },
   { key: 'algo', label: 'Algorithms' },
-  { key: 'play', label: 'Games' },
-  { key: 'tool', label: 'Tools' },
+  { key: 'play', label: 'Games & Tools' },
 ];
 
 export default function HomePage() {
@@ -98,7 +88,7 @@ export default function HomePage() {
     const keys = topVisited(new Set(PAGES.map(p => p.key)), 4);
     return keys.map(k => PAGES.find(p => p.key === k)).filter((p): p is NonNullable<typeof p> => !!p);
   }, [homeClickVersion]); // eslint-disable-line react-hooks/exhaustive-deps — re-read every time the visitor comes back Home
-  const kinds = (['ds', 'algo', 'play', 'tool'] as GroupKind[]).filter(k => filter === 'all' || filter === k);
+  const kinds = (['ds', 'algo', 'play'] as GroupKind[]).filter(k => filter === 'all' || filter === k);
 
   return (
     <div className="hp2">
@@ -107,7 +97,7 @@ export default function HomePage() {
       {/* ───────── hero ───────── */}
       <header className="hp2-hero">
         <button className="hp2-pill" onClick={() => navigateTo('compression', 'huffman-coding')}>
-          <span className="hp2-dot" /> New: upload a file and watch it compress <span className="hp2-arrow">→</span>
+          <span className="hp2-dot" /> Upload a file and watch it compress <span className="hp2-arrow">→</span>
         </button>
         <h1 className="hp2-title">
           Watch algorithms<br /><span className="hp2-grad">think.</span>
@@ -189,17 +179,15 @@ export default function HomePage() {
           <div className="hp2-grid">
             {GROUPS.filter(g => g.kind === kind).map((g, i) => {
               const pages = pagesOf(g.key);
-              const tag = GROUP_TAG[g.key];
               const shown = [...pages].sort((a, b) => Number(/playground|upload/i.test(b.title + (b.badge ?? ''))) - Number(/playground|upload/i.test(a.title + (a.badge ?? '')))).slice(0, 3);
               return (
-                <article key={g.key} className={`hp2-card${tag?.cls === 'new' ? ' is-new' : ''}`} style={{ animationDelay: `${i * 0.04}s` }}>
+                <article key={g.key} className="hp2-card" style={{ animationDelay: `${i * 0.04}s` }}>
                   <div className="hp2-card-art" onClick={() => navigateTo(g.key, pages[0].key)}>
                     <GroupArt group={g.key} />
                   </div>
                   <div className="hp2-card-body">
                     <div className="hp2-card-title" onClick={() => navigateTo(g.key, pages[0].key)}>
                       <span>{g.icon} {g.name}</span>
-                      {tag ? <em className={`hp2-tag ${tag.cls}`}>{tag.text}</em> : <em className="hp2-count">{pages.length}</em>}
                     </div>
                     <p>{g.blurb}</p>
                     <div className="hp2-chips">
@@ -215,11 +203,11 @@ export default function HomePage() {
               );
             })}
 
-            {kind === 'tool' && (
+            {kind === 'play' && (
               <a className="hp2-card hp2-card-play" href={PLAYGROUND_HREF}>
                 <div className="hp2-card-art hp2-card-art-text">⌨️</div>
                 <div className="hp2-card-body">
-                  <div className="hp2-card-title"><span>Code Playground</span><em className="hp2-tag soon">EARLY PREVIEW</em></div>
+                  <div className="hp2-card-title"><span>Code Playground</span></div>
                   <p>Paste your own C++ code. Running and visualizing it is coming soon.</p>
                 </div>
               </a>

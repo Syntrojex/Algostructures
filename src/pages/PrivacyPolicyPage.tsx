@@ -5,18 +5,20 @@ export default function PrivacyPolicyPage() {
     <InfoPageLayout
       icon="🔒"
       title="Privacy Policy"
-      lastUpdated="2026"
+      lastUpdated="December 2026 · v2.8"
     >
       <h2>The Short Version</h2>
       <p>
         Algostructures does not collect, store, or transmit any personal data. There is no
         analytics script, no tracking pixel, and no server-side account system on this site. The
-        only things saved anywhere are a few small preferences in your own browser (like which practice questions you finished and your best Tower of Hanoi score), and they never leave your browser.
+        only things saved anywhere are a few small preferences in your own browser (like which practice questions you finished, your best Tower of Hanoi score and which pages you open most), and they never leave your browser.
       </p>
 
       <h2>What's Stored, and Where</h2>
       <ul>
         <li><strong>Progress and scores</strong> — which Practice Questions you've completed and your best Tower of Hanoi score per disk count are saved in your browser's <code>localStorage</code>. They are never sent to any server.</li>
+        <li><strong>Most visited pages</strong> — a simple count of how many times you opened each visualizer is saved in <code>localStorage</code> to build the “Your most visited” row on the home page. It stays on your device; nothing is counted on a server.</li>
+        <li><strong>Uploaded files</strong> — files you choose in the Data Compression visualizers are read and processed locally by your browser. They are not uploaded, not stored, and are gone when you close or reload the page.</li>
         <li><strong>Nothing else</strong> — no cookies, no session identifiers, no third-party scripts of any kind are loaded by this site.</li>
       </ul>
 

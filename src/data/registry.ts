@@ -37,7 +37,7 @@ export interface VizPage {
   badge?: string;           // small tag on cards, e.g. "Class Lab"
 }
 
-export type GroupKind = 'ds' | 'algo' | 'play' | 'tool';
+export type GroupKind = 'ds' | 'algo' | 'play';
 
 export interface VizGroup {
   key: string;
@@ -50,8 +50,7 @@ export interface VizGroup {
 export const KIND_TITLES: Record<GroupKind, { title: string; sub: string }> = {
   ds:   { title: 'Data Structures', sub: 'Run the full C++ class line by line and watch the structure change.' },
   algo: { title: 'Algorithms',      sub: 'Step through the classics with your own input.' },
-  play: { title: 'Games & Puzzles', sub: 'Play it, then watch the recursion solve it.' },
-  tool: { title: 'Tools',           sub: 'Practice, charts and your own code.' },
+  play: { title: 'Games & Tools',   sub: 'Play a puzzle, check Big-O, or practice complexity questions.' },
 };
 
 export const GROUPS: VizGroup[] = [
@@ -73,7 +72,7 @@ export const GROUPS: VizGroup[] = [
 
   { key: 'puzzles',     icon: '🎮', name: 'Games & Puzzles',      kind: 'play', blurb: 'Tower of Hanoi (playable) and the N-Queens backtracking solver.' },
 
-  { key: 'tools',       icon: '🧰', name: 'Tools',                kind: 'tool', blurb: 'Big-O chart and 64 complexity practice questions.' },
+  { key: 'tools',       icon: '🧰', name: 'Tools',                kind: 'play', blurb: 'Big-O chart and 64 complexity practice questions.' },
 ];
 
 const lab = (key: string, group: string, title: string, blurb: string, labId: string): VizPage =>

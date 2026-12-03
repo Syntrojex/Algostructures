@@ -5,7 +5,7 @@ export default function TermsOfServicePage() {
     <InfoPageLayout
       icon="📜"
       title="Terms of Service"
-      lastUpdated="2026"
+      lastUpdated="December 2026 · v2.8"
     >
       <h2>Using This Site</h2>
       <p>
@@ -22,6 +22,12 @@ export default function TermsOfServicePage() {
         Always verify critical logic independently, especially for anything beyond learning.
       </p>
 
+      <h2>Files You Upload</h2>
+      <p>
+        The compression visualizers let you choose a file from your device. It is processed only
+        inside your browser and never reaches a server. Please only use files you have the right to use.
+      </p>
+
       <h2>Availability</h2>
       <p>
         This is a solo, actively-maintained project. The site may occasionally be updated,
@@ -31,7 +37,7 @@ export default function TermsOfServicePage() {
 
       <h2>Your Local Data</h2>
       <p>
-        Progress and scores are stored only in your browser and are your responsibility to back up if
+        Progress, scores and your most-visited list are stored only in your browser and are your responsibility to back up if
         that matters to you — see the <strong>Privacy Policy</strong> page for exactly what's stored.
       </p>
 
